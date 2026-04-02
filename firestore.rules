@@ -1,0 +1,79 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isHardcodedAdmin() {
+      return isAuthenticated() && 
+             request.auth.token.email == "bphs.dorm@gmail.com" && 
+             request.auth.token.email_verified == true;
+    }
+    
+    function getRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+    
+    function isAdmin() {
+      return isHardcodedAdmin() || (
+        isAuthenticated() && 
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+        getRole() == 'admin'
+      );
+    }
+    
+    function isTeacher() {
+      return isHardcodedAdmin() || (
+        isAuthenticated() && 
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+        getRole() in ['teacher', 'admin', 'grade_head', 'homeroom']
+      );
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+    
+    match /users/{userId} {
+      // 1. Owners can always read/write their own profile
+      allow read, write: if isAuthenticated() && request.auth.uid == userId;
+      
+      // 2. Hardcoded admin can read/write any profile
+      allow read, write: if isHardcodedAdmin();
+      
+      // 3. Other admins and teachers can read profiles
+      // We use a direct check here to avoid recursion. 
+      // If request.auth.uid == userId, Rule 1 matches and this is skipped.
+      // If request.auth.uid != userId, it calls get() on the CALLER'S doc.
+      // That get() call triggers Rule 1 for the caller, which is safe.
+      allow read: if isAuthenticated() && 
+                    exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+                    getRole() in ['admin', 'teacher', 'grade_head', 'homeroom'];
+
+      allow delete: if isAdmin();
+    }
+    
+    match /students/{studentId} {
+      allow read: if true;
+      allow write: if isTeacher() || isAdmin();
+    }
+    
+    match /attendanceRecords/{recordId} {
+      allow read: if true;
+      allow write: if isAuthenticated();
+    }
+    
+    match /outingRequests/{requestId} {
+      allow read, write: if isAuthenticated();
+    }
+    
+    match /{path=**} {
+      allow read: if isAuthenticated();
+      allow write: if isHardcodedAdmin();
+    }
+  }
+}

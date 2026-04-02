@@ -1,0 +1,131 @@
+{
+  "entities": {
+    "School": {
+      "title": "School",
+      "description": "School information",
+      "type": "object",
+      "properties": {
+        "schoolName": { "type": "string" },
+        "address": { "type": "string" },
+        "settings": {
+          "type": "object",
+          "properties": {
+            "yajaDays": { "type": "array", "items": { "type": "string" } },
+            "startTime": { "type": "string" },
+            "endTime": { "type": "string" }
+          }
+        }
+      },
+      "required": ["schoolName"]
+    },
+    "User": {
+      "title": "User",
+      "description": "User profile (admin, teacher, homeroom, student, parent)",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["admin", "teacher", "homeroom", "student", "parent"] },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "classInfo": {
+          "type": "object",
+          "properties": {
+            "grade": { "type": "number" },
+            "class": { "type": "number" },
+            "number": { "type": "number" }
+          }
+        },
+        "fcmToken": { "type": "string" },
+        "linkedStudentId": { "type": "string" }
+      },
+      "required": ["role", "name", "email"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Student details",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "grade": { "type": "number" },
+        "class": { "type": "number" },
+        "number": { "type": "number" },
+        "schoolId": { "type": "string" },
+        "parentUserId": { "type": "string" },
+        "guardianPhone": { "type": "string" },
+        "photoURL": { "type": "string" }
+      },
+      "required": ["name", "grade", "class", "number", "schoolId"]
+    },
+    "YajaSession": {
+      "title": "YajaSession",
+      "description": "A specific night study session",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string" },
+        "startTime": { "type": "string" },
+        "endTime": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "targetStudentIds": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["date", "startTime", "endTime", "schoolId"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Attendance record for a student in a session",
+      "type": "object",
+      "properties": {
+        "sessionId": { "type": "string" },
+        "studentId": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "status": { "type": "string", "enum": ["present", "absent", "late", "early_leave", "outing", "unconfirmed"] },
+        "checkInTime": { "type": "string" },
+        "checkOutTime": { "type": "string" },
+        "reason": { "type": "string" },
+        "approvedBy": { "type": "string" },
+        "notifiedAt": { "type": "string" }
+      },
+      "required": ["sessionId", "studentId", "schoolId", "status"]
+    },
+    "OutingRequest": {
+      "title": "OutingRequest",
+      "description": "Request for outing or early leave",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "sessionId": { "type": "string" },
+        "requestTime": { "type": "string" },
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "approvedBy": { "type": "string" },
+        "approvedAt": { "type": "string" }
+      },
+      "required": ["studentId", "sessionId", "requestTime", "reason", "status"]
+    }
+  },
+  "firestore": {
+    "/schools/{schoolId}": {
+      "schema": { "$ref": "#/entities/School" },
+      "description": "Schools collection"
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Users collection"
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Students collection"
+    },
+    "/yajaSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/YajaSession" },
+      "description": "Yaja Sessions collection"
+    },
+    "/attendanceRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Attendance Records collection"
+    },
+    "/outingRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/OutingRequest" },
+      "description": "Outing Requests collection"
+    }
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "name": "야자 출결관리 (Yaja Attendance)",
+  "description": "고등학교 야간자율학습 출결관리 앱. QR 출석, 실시간 현황 대시보드, 외출/조퇴 신청 기능을 제공합니다.",
+  "requestFramePermissions": ["camera"]
+}
